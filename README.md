@@ -1,10 +1,10 @@
-# 🌀 Interactive Chaos & Dynamical Systems Lab
+# Interactive Chaos & Dynamical Systems Lab
 
 An interactive desktop suite built to model, simulate, and visually explore complex mathematical systems that are impossible to solve analytically. The project demonstrates a split-runtime architecture, leveraging **Python** for high-precision scientific computing and **Unity (C#)** for real-time 3D vector rendering and interactive UI controls.
 
 ---
 
-## 🚀 System Architecture
+## System Architecture
 
 This project splits concerns across two completely independent runtimes to optimize for both computation speed and rendering fluidity:
 
@@ -13,7 +13,7 @@ This project splits concerns across two completely independent runtimes to optim
 
 ---
 
-## 🛠️ Supported Simulations
+## Supported Simulations
 
 * **Lorenz Attractor:** Exploring atmospheric chaos, sensitive dependence on initial conditions (The Butterfly Effect), and fractal dimensions.
 * **Double Pendulum:** Visualizing chaotic mechanical systems using Lagrangian mechanics equations generated dynamically via **SymPy**.
@@ -21,7 +21,7 @@ This project splits concerns across two completely independent runtimes to optim
 
 ---
 
-## 📦 Tech Stack
+## Tech Stack
 
 * **Frontend Engine:** Unity 2022+ / C# Scripting
 * **Scientific Computing Backend:** Python 3.10+
@@ -30,7 +30,7 @@ This project splits concerns across two completely independent runtimes to optim
 
 ---
 
-## 🏃‍♂️ Getting Started & Running Locally
+## Getting Started & Running Locally
 
 Follow these steps to set up and run both the frontend and backend on your local machine.
 
