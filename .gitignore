@@ -1,0 +1,21 @@
+# --- Unity GitIgnore ---
+/unity-frontend/Library/
+/unity-frontend/Temp/
+/unity-frontend/Obj/
+/unity-frontend/Build/
+/unity-frontend/Builds/
+/unity-frontend/Logs/
+/unity-frontend/VsCrashLogs/
+/unity-frontend/MemoryCaptures/
+*.csproj
+*.sln
+*.userprefs
+
+# --- Python GitIgnore ---
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+/python-backend/.env
+/python-backend/venv/
+/python-backend/.venv/
