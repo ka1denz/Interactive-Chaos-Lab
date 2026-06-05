@@ -1,17 +1,11 @@
 using UnityEngine;
 using System.Collections;
 
-/// <summary>
-/// Renders the double pendulum in two modes simultaneously:
-///   1. Animated rods  — two LineRenderers showing the pendulum sticks in real-time.
-///   2. Tip trail      — a fading LineRenderer that accumulates the position of the
-///                       second bob, painting its chaotic trajectory over time.
-///
-/// Attach to an empty GameObject.  Wire the three LineRenderer children in the Inspector.
-/// </summary>
+// Handles real-time rendering of a double pendulum:
+// 1. Two LineRenderers representing the rods.
+// 2. A trail LineRenderer tracking the bottom bob's chaotic path.
 public class DoublePendulumRenderer : MonoBehaviour
 {
-    // ── Inspector ──────────────────────────────────────────────────────────────
     [Header("Rod appearance")]
     [SerializeField] private LineRenderer rod1Line;
     [SerializeField] private LineRenderer rod2Line;
@@ -30,12 +24,11 @@ public class DoublePendulumRenderer : MonoBehaviour
     [SerializeField] private Color trailEnd = new Color(0.20f, 1.00f, 0.70f, 0.0f);
 
     [Header("Physics scale")]
-    [SerializeField] private float lengthScale = 1.5f;  // metres → Unity units
+    [SerializeField] private float lengthScale = 1.5f;  // meters to Unity units
     [SerializeField] private float playbackSpeed = 1.0f;
 
     [SerializeField] private Material lineMaterial;
 
-    // ── Private state ──────────────────────────────────────────────────────────
     private float[][] _stateVectors;   // [theta1[], theta2[], omega1[], omega2[]]
     private float[] _times;
     private float _rodLength;
@@ -50,8 +43,6 @@ public class DoublePendulumRenderer : MonoBehaviour
         rod2Line.positionCount = 2;
     }
 
-    // ── Public API ─────────────────────────────────────────────────────────────
-
     public void RenderSimulation(SimulationResponse data)
     {
         if (data?.state_vectors == null || data.state_vectors.Length < 2)
@@ -62,16 +53,13 @@ public class DoublePendulumRenderer : MonoBehaviour
 
         _stateVectors = data.state_vectors;
         _times = data.t;
-        _rodLength = 1f; // l is baked into the ODE; we scale visually via lengthScale
+        _rodLength = 1f; // 'l' is baked into ODE solver; scaling is strictly visual via lengthScale
 
-        // Clear old trail
         trailLine.positionCount = 0;
 
         if (_animCoroutine != null) StopCoroutine(_animCoroutine);
         _animCoroutine = StartCoroutine(PlaybackAnimation());
     }
-
-    // ── Animation coroutine ────────────────────────────────────────────────────
 
     private IEnumerator PlaybackAnimation()
     {
@@ -79,11 +67,8 @@ public class DoublePendulumRenderer : MonoBehaviour
         float[] theta2Arr = _stateVectors[1];
         int n = theta1Arr.Length;
 
-        // Do NOT pre-allocate trailLine.positionCount here.
-        // The correct pattern is: expand positionCount by 1 BEFORE calling
-        // SetPosition, so the index always exists when we write to it.
-        // Pre-allocating to n and then shrinking back each frame caused
-        // SetPosition to write beyond the live positionCount → index out of bounds.
+        // Reset trail. Note: Do NOT pre-allocate to 'n' here.
+        // Expanding size dynamically per frame avoids an out-of-bounds error on SetPosition.
         trailLine.positionCount = 0;
 
         for (int i = 0; i < n; i++)
@@ -91,7 +76,7 @@ public class DoublePendulumRenderer : MonoBehaviour
             float t1 = theta1Arr[i];
             float t2 = theta2Arr[i];
 
-            // Pivot at local origin (0,0,0)
+            // Local space layout
             Vector3 pivot = Vector3.zero;
             Vector3 joint = pivot + new Vector3(
                  Mathf.Sin(t1) * lengthScale,
@@ -102,28 +87,24 @@ public class DoublePendulumRenderer : MonoBehaviour
                 -Mathf.Cos(t2) * lengthScale,
                  0f);
 
-            // Update rods
             rod1Line.SetPosition(0, pivot);
             rod1Line.SetPosition(1, joint);
 
             rod2Line.SetPosition(0, joint);
             rod2Line.SetPosition(1, tip);
 
-            // Move bob spheres if wired up
             if (bob1Transform) bob1Transform.localPosition = joint;
             if (bob2Transform) bob2Transform.localPosition = tip;
 
-            // Grow trail: expand FIRST, then write — index is always valid
+            // Expand line array before writing to avoid index issues
             trailLine.positionCount = i + 1;
             trailLine.SetPosition(i, tip);
 
-            // Wait until next frame, respecting playback speed
+            // Calculate delta time for next frame
             float dt = (i + 1 < n) ? (_times[i + 1] - _times[i]) / playbackSpeed : 0f;
             yield return new WaitForSeconds(dt);
         }
     }
-
-    // ── Helpers ────────────────────────────────────────────────────────────────
 
     private void ConfigureLine(LineRenderer lr, float width, Color a, Color b)
     {
@@ -131,7 +112,7 @@ public class DoublePendulumRenderer : MonoBehaviour
         lr.useWorldSpace = false;
         lr.widthMultiplier = width;
         lr.material = lineMaterial != null ? lineMaterial
-                             : new Material(Shader.Find("Sprites/Default"));
+                                           : new Material(Shader.Find("Sprites/Default"));
 
         var g = new Gradient();
         g.SetKeys(
